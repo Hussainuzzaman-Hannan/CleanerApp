@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Cleaner App</string>
+    <string name="accessibility_service_description">This service helps automatically clear app cache to free up storage space. It will navigate to app settings and click clear cache buttons when you use the cache cleaner feature.</string>
+</resources>
