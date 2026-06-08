@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M17,4h-3V2h-4v2H7v18h10V4z M15,18H9V6h6V18z" />
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M19,10h2v4h-2z" />
+    <!-- Low battery indicator (small fill) -->
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M10,13h6v5h-6z" />
+</vector>

@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -40,7 +41,7 @@ class CacheFragment : Fragment() {
         adapter = AppListAdapter { appInfo, isSelected ->
             if (isSelected) selectedApps.add(appInfo.packageName)
             else selectedApps.remove(appInfo.packageName)
-            updateDeleteButton()
+            updateClearButton()
         }
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
@@ -70,47 +71,81 @@ class CacheFragment : Fragment() {
         binding.btnScan.setOnClickListener {
             selectedApps.clear()
             adapter.clearSelection()
-            updateDeleteButton()
+            updateClearButton()
             viewModel.loadInstalledApps(requireContext())
         }
 
         // Select All button
         binding.btnSelectAll.setOnClickListener {
-            val allSelected = selectedApps.size == adapter.currentList.size
-            if (allSelected) {
+            val currentList = adapter.currentList
+            if (selectedApps.size == currentList.size && currentList.isNotEmpty()) {
                 selectedApps.clear()
                 adapter.selectAll(false)
             } else {
-                adapter.currentList.forEach { selectedApps.add(it.packageName) }
+                selectedApps.clear()
+                currentList.forEach {
+                    selectedApps.add(it.packageName)
+                }
                 adapter.selectAll(true)
             }
-            updateDeleteButton()
+            updateClearButton()
         }
 
-        // Clear cache button — opens app settings for each selected app
+        // Clear cache button - Opens app settings for user to manually clear
         binding.btnClearCache.setOnClickListener {
-            if (selectedApps.isEmpty()) return@setOnClickListener
+            if (selectedApps.isEmpty()) {
+                Toast.makeText(requireContext(), "Select apps to clear cache", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-            // Open settings for first selected app
-            // User has to manually clear cache there
-            val packageName = selectedApps.first()
-            openAppSettings(packageName)
+            // Show info dialog
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Clear Cache")
+                .setMessage("${selectedApps.size} app(s) selected.\n\nYou will be taken to App Settings where you can manually clear the cache.\n\nNote: Android security restrictions require manual cache clearing.")
+                .setPositiveButton("Open Settings") { _, _ ->
+                    openSelectedAppSettings()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
+
+        // Auto-load apps on start
+        viewModel.loadInstalledApps(requireContext())
+    }
+
+    private fun openSelectedAppSettings() {
+        if (selectedApps.isEmpty()) return
+
+        // Open settings for the first selected app
+        val packageName = selectedApps.first()
+        openAppSettings(packageName)
+
+        Toast.makeText(
+            requireContext(),
+            "Go to Storage → Clear Cache\nfor ${selectedApps.size} app(s)",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun openAppSettings(packageName: String) {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.parse("package:$packageName")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            // Fallback to app info settings
+            val intent = Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
+            startActivity(intent)
         }
-        startActivity(intent)
     }
 
-    private fun updateDeleteButton() {
+    private fun updateClearButton() {
         val count = selectedApps.size
         binding.btnClearCache.isEnabled = count > 0
         binding.btnClearCache.text = if (count == 0) "Clear Cache"
-            else "Clear Cache ($count apps)"
+        else "Clear Cache ($count apps)"
     }
 
     override fun onDestroyView() {

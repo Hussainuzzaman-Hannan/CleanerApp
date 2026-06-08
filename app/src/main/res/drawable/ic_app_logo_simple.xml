@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Simple Shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,8 L36,14 L36,28 C36,36 31,40 24,42 C17,40 12,36 12,28 L12,14 Z"/>
+
+    <!-- Simple Star -->
+    <path
+        android:fillColor="#6200EE"
+        android:pathData="M24,16 L26,22 L32,22 L27,26 L29,32 L24,28 L19,32 L21,26 L16,22 L22,22 Z"/>
+
+</vector>

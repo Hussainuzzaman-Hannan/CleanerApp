@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Background Circle -->
+    <path
+        android:fillColor="#6200EE"
+        android:pathData="M256,256m-230,0a230,230 0,1 1,460 0a230,230 0,1 1,-460 0"/>
+
+    <!-- Broom Handle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M320,180 L440,300 L380,360 L260,240 Z"/>
+
+    <!-- Broom Head -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M240,260 L180,320 L200,340 L260,280 Z"/>
+
+    <!-- Broom bristles -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M170,330 L130,370 M180,335 L140,375 M190,340 L150,380"/>
+
+    <!-- Sparkle 1 -->
+    <path
+        android:fillColor="#FFEB3B"
+        android:pathData="M120,140 L125,155 L140,160 L125,165 L120,180 L115,165 L100,160 L115,155 Z"/>
+
+    <!-- Sparkle 2 -->
+    <path
+        android:fillColor="#FFEB3B"
+        android:pathData="M400,120 L403,130 L413,133 L403,136 L400,146 L397,136 L387,133 L397,130 Z"/>
+
+    <!-- Sparkle 3 -->
+    <path
+        android:fillColor="#FFEB3B"
+        android:pathData="M380,400 L382,406 L388,408 L382,410 L380,416 L378,410 L372,408 L378,406 Z"/>
+
+    <!-- Text: Cleaner Pro -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,420 L210,420 L210,440 L200,440 Z"/>
+
+</vector>

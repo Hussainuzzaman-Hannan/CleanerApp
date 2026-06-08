@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- ব্যাকগ্রাউন্ড কালার -->
+    <item>
+        <shape>
+            <solid android:color="@color/purple" />
+        </shape>
+    </item>
+
+    <!-- সেন্টারে লোগো -->
+    <item
+        android:drawable="@drawable/ic_app_logo"
+        android:gravity="center"
+        android:top="40dp">
+    </item>
+
+    <!-- নিচে অ্যাপের নাম -->
+    <item android:gravity="bottom|center">
+        <shape>
+            <padding android:bottom="80dp" />
+        </shape>
+    </item>
+</layer-list>

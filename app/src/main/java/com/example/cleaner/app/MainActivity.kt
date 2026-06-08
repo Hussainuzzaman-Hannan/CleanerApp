@@ -1,21 +1,21 @@
 package com.example.cleaner.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
 import com.example.cleaner.app.ui.MainPagerAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
-    private lateinit var viewPager: ViewPager2
+    lateinit var viewPager: ViewPager2
     private lateinit var tabLayout: TabLayout
 
     private val requestStoragePermission = registerForActivityResult(
@@ -31,11 +31,22 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // টুলবার কাস্টমাইজ করুন
+        setupCustomToolbar()
+
         viewPager = findViewById(R.id.viewPager)
         tabLayout = findViewById(R.id.tabLayout)
 
         checkPermissions()
         setupViewPager()
+    }
+
+    private fun setupCustomToolbar() {
+        // টুলবারের টাইটেল সেট করুন
+        setToolbarTitle("Cleaner Pro")
+
+        // টুলবারের রঙ কাস্টমাইজ করুন
+        toolbar.setTitleTextColor(Color.WHITE)
     }
 
     private fun checkPermissions() {
@@ -62,11 +73,30 @@ class MainActivity : AppCompatActivity() {
 
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = when (position) {
-                0 -> "Duplicates"
-                1 -> "Large Files"
-                2 -> "Cache Cleaner"
+                0 -> "Home"
+                1 -> "Duplicates"
+                2 -> "Large Files"
+                3 -> "Cache"
+                4 -> "RAM"
+                5 -> "Battery"
+                6 -> "Background"
+                7 -> "Storage"
+                8 -> "Empty"
+                9 -> "Old Files"
+                10 -> "Downloads"
+                11 -> "Similar"
+                12 -> "Screenshots"
+                13 -> "Thumbnails"
+                14 -> "App Manager"
                 else -> ""
             }
         }.attach()
+    }
+
+    // DashboardFragment থেকে navigate করার জন্য public method
+    fun switchToTab(position: Int) {
+        if (::viewPager.isInitialized) {
+            viewPager.currentItem = position
+        }
     }
 }
