@@ -17,6 +17,11 @@
         <item name="colorSurface">#FEF7FF</item>
         <item name="colorOnSurface">#1C1B1F</item>
 
+        <!-- BottomNavigationView এর জন্য প্রয়োজনীয় -->
+        <item name="colorControlNormal">#79747E</item>
+        <item name="colorControlActivated">#6750A4</item>
+        <item name="colorControlHighlight">#1A6750A4</item>
+
         <!-- Status bar color -->
         <item name="android:statusBarColor">?attr/colorPrimary</item>
 

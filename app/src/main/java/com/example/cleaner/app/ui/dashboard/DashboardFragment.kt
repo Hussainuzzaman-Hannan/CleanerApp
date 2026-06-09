@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.cleaner.app.MainActivity
+import com.example.cleaner.app.NavigationDestination
 import com.example.cleaner.app.R
 import com.example.cleaner.app.databinding.FragmentDashboardBinding
 import kotlinx.coroutines.Dispatchers
@@ -53,35 +54,35 @@ class DashboardFragment : Fragment() {
 
         // Feature Cards
         binding.cardStorage.setOnClickListener {
-            navigateToTab(7) // Storage tab (position 7)
+            navigateTo(NavigationDestination.STORAGE)
         }
 
         binding.cardRam.setOnClickListener {
-            navigateToTab(4) // RAM tab (position 4)
+            navigateTo(NavigationDestination.RAM)
         }
 
         binding.cardBattery.setOnClickListener {
-            navigateToTab(5) // Battery tab (position 5)
+            navigateTo(NavigationDestination.BATTERY)
         }
 
         binding.cardCache.setOnClickListener {
-            navigateToTab(3) // Cache tab (position 3)
+            navigateTo(NavigationDestination.CACHE)
         }
 
         binding.cardApps.setOnClickListener {
-            navigateToTab(6) // Background apps tab (position 6)
+            navigateTo(NavigationDestination.BACKGROUND)
         }
 
         binding.cardCleanup.setOnClickListener {
-            navigateToTab(8) // Empty folders tab (position 8)
+            navigateTo(NavigationDestination.EMPTY)
         }
     }
 
-    private fun navigateToTab(position: Int) {
+    private fun navigateTo(destination: NavigationDestination) {
         try {
             val activity = requireActivity()
             if (activity is MainActivity) {
-                activity.switchToTab(position)
+                activity.navigateTo(destination)
             } else {
                 Toast.makeText(requireContext(), "Feature coming soon", Toast.LENGTH_SHORT).show()
             }

@@ -7,59 +7,66 @@
     android:padding="8dp"
     android:background="@color/light_gray">
 
-    <!-- Info Card -->
+    <!-- ─── Accessibility Service Banner (hidden when enabled) ─── -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardServiceBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone"
         app:cardElevation="2dp"
         app:cardCornerRadius="12dp"
-        android:layout_marginBottom="12dp">
+        app:strokeColor="@color/orange"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:gravity="center_vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="ℹ️ How to Clear Cache"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/purple"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Select apps below, then tap 'Clear Cache'. You will be taken to App Settings where you can manually clear the cache."
+                android:layout_weight="1"
+                android:text="⚡ Auto-clear চালু করুন — Accessibility Service enable করলে cache স্বয়ংক্রিয়ভাবে পরিষ্কার হবে।"
                 android:textSize="12sp"
-                android:textColor="@color/gray"
-                android:layout_marginTop="4dp"/>
+                android:textColor="@color/text_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnableService"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Enable"
+                android:textSize="12sp"
+                style="@style/Widget.Material3.Button.TonalButton"
+                app:backgroundTint="@color/orange" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Stats Card -->
-    <LinearLayout
+    <!-- ─── Stats Card ─── -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="8dp"
+        app:cardElevation="2dp"
+        app:cardCornerRadius="12dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="4dp"
-            app:cardElevation="2dp"
-            app:cardCornerRadius="12dp">
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:gravity="center_vertical">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="12dp"
                 android:gravity="center">
 
                 <TextView
@@ -67,86 +74,82 @@
                     android:layout_height="wrap_content"
                     android:text="Total Cache"
                     android:textSize="12sp"
-                    android:textColor="@color/gray"/>
+                    android:textColor="@color/gray" />
 
                 <TextView
                     android:id="@+id/tvTotalCache"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0 MB"
-                    android:textSize="14sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="@color/orange"/>
-
+                    android:textColor="@color/orange" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ready"
+                android:textSize="12sp"
+                android:textColor="@color/gray"
+                android:gravity="end" />
 
-    <!-- Action Buttons -->
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- ─── Action Buttons ─── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnScan"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Scan"
             android:layout_marginEnd="4dp"
-            android:icon="@android:drawable/ic_menu_search"
-            style="@style/Widget.Material3.Button"/>
+            style="@style/Widget.Material3.Button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelectAll"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Select All"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="4dp"
-            android:icon="@android:drawable/ic_menu_agenda"
-            style="@style/Widget.Material3.Button.OutlinedButton"/>
+            style="@style/Widget.Material3.Button.OutlinedButton" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnClearCache"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Clear Cache"
             android:enabled="false"
             android:layout_marginStart="4dp"
-            android:icon="@android:drawable/ic_menu_delete"
-            style="@style/Widget.Material3.Button.OutlinedButton"/>
+            style="@style/Widget.Material3.Button.OutlinedButton" />
 
     </LinearLayout>
 
-    <!-- RecyclerView -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
-
-    <!-- Progress Bar -->
+    <!-- ─── Progress Bar ─── -->
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        style="?android:attr/progressBarStyleHorizontal"/>
+        style="?android:attr/progressBarStyleHorizontal" />
 
-    <!-- Status Text -->
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ready"
-        android:padding="8dp"
-        android:textSize="12sp"
-        android:textColor="@color/gray"/>
+    <!-- ─── App List ─── -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/drawer_duplicates"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Duplicate Files" />
+
+        <item
+            android:id="@+id/drawer_large_files"
+            android:icon="@android:drawable/ic_menu_sort_by_size"
+            android:title="Large Files" />
+
+        <item
+            android:id="@+id/drawer_battery"
+            android:icon="@drawable/ic_battery_full"
+            android:title="Battery Usage" />
+
+        <item
+            android:id="@+id/drawer_background"
+            android:icon="@android:drawable/ic_menu_recent_history"
+            android:title="Background Apps" />
+
+        <item
+            android:id="@+id/drawer_empty_folder"
+            android:icon="@android:drawable/ic_menu_delete"
+            android:title="Empty Folders" />
+
+        <item
+            android:id="@+id/drawer_old_files"
+            android:icon="@android:drawable/ic_menu_my_calendar"
+            android:title="Old Files" />
+
+        <item
+            android:id="@+id/drawer_downloads"
+            android:icon="@android:drawable/ic_menu_save"
+            android:title="Downloads" />
+
+        <item
+            android:id="@+id/drawer_similar_photo"
+            android:icon="@android:drawable/ic_menu_gallery"
+            android:title="Similar Photos" />
+
+        <item
+            android:id="@+id/drawer_screenshots"
+            android:icon="@android:drawable/ic_menu_camera"
+            android:title="Screenshots" />
+
+        <item
+            android:id="@+id/drawer_thumbnails"
+            android:icon="@android:drawable/ic_menu_slideshow"
+            android:title="Thumbnails" />
+
+    </group>
+
+</menu>
