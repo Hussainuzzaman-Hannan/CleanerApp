@@ -2,11 +2,10 @@ package com.example.cleaner.app
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 
 open class BaseActivity : AppCompatActivity() {
 
-    protected lateinit var toolbar: androidx.appcompat.widget.Toolbar
+    protected lateinit var toolbar: com.google.android.material.appbar.MaterialToolbar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -14,28 +13,34 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
-
-        // টুলবার সেটআপ করুন
         setupToolbar()
     }
 
     private fun setupToolbar() {
-        // MaterialToolbar কে AppCompat Toolbar হিসেবে সেটআপ
         val materialToolbar = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
         if (materialToolbar != null) {
             toolbar = materialToolbar
             setSupportActionBar(toolbar)
-            supportActionBar?.setDisplayShowTitleEnabled(false)
+            // বাগ ফিক্স: false ছিল → true করা হয়েছে
+            // false থাকলে setToolbarTitle() কখনো কাজ করে না
+            supportActionBar?.setDisplayShowTitleEnabled(true)
         }
     }
 
-    // টুলবারের টাইটেল পরিবর্তনের জন্য হেল্পার মেথড
     fun setToolbarTitle(title: String) {
-        supportActionBar?.title = title
+        // toolbar.title সরাসরি set — supportActionBar relay এড়িয়ে
+        if (::toolbar.isInitialized) {
+            toolbar.title = title
+        } else {
+            supportActionBar?.title = title
+        }
     }
 
-    // টুলবারের সাবটাইটেল পরিবর্তনের জন্য
     fun setToolbarSubtitle(subtitle: String) {
-        supportActionBar?.subtitle = subtitle
+        if (::toolbar.isInitialized) {
+            toolbar.subtitle = subtitle
+        } else {
+            supportActionBar?.subtitle = subtitle
+        }
     }
 }

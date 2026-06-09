@@ -4,21 +4,18 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import android.os.Debug
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.cleaner.app.R
 import com.example.cleaner.app.databinding.FragmentRamBoosterBinding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.FileReader
 
 class RamBoosterFragment : Fragment() {
 
@@ -36,42 +33,30 @@ class RamBoosterFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         updateRamInfo()
-
-        binding.btnBoost.setOnClickListener {
-            boostRam()
-        }
-
-        binding.btnRefresh.setOnClickListener {
-            updateRamInfo()
-        }
+        binding.btnBoost.setOnClickListener { boostRam() }
+        binding.btnRefresh.setOnClickListener { updateRamInfo() }
     }
 
     private fun updateRamInfo() {
         lifecycleScope.launch {
-            val ramInfo = withContext(Dispatchers.IO) {
-                getRamInformation()
-            }
+            val ramInfo = withContext(Dispatchers.IO) { getRamInformation() }
             updateUI(ramInfo)
         }
     }
 
     private fun getRamInformation(): RamInfo {
-        val activityManager = requireContext().getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val activityManager = requireContext()
+            .getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
 
-        val totalRam = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            memoryInfo.totalMem
-        } else {
-            getTotalRamFromSystem()
-        }
-
+        // বাগ ফিক্স: JELLY_BEAN check সরানো হয়েছে
+        // minSdk এখন অনেক উপরে, সব device এই memoryInfo.totalMem support করে
+        val totalRam = memoryInfo.totalMem
         val availableRam = memoryInfo.availMem
         val usedRam = totalRam - availableRam
         val usedPercentage = (usedRam.toFloat() / totalRam * 100).toInt()
-        val availablePercentage = 100 - usedPercentage
 
         val runningProcesses = activityManager.runningAppProcesses?.size ?: 0
 
@@ -80,26 +65,10 @@ class RamBoosterFragment : Fragment() {
             usedRam = usedRam,
             availableRam = availableRam,
             usedPercentage = usedPercentage,
-            availablePercentage = availablePercentage,
+            availablePercentage = 100 - usedPercentage,
             runningProcesses = runningProcesses,
             isLowMemory = memoryInfo.lowMemory
         )
-    }
-
-    private fun getTotalRamFromSystem(): Long {
-        return try {
-            val br = BufferedReader(FileReader("/proc/meminfo"))
-            val line = br.readLine()
-            br.close()
-            val parts = line.split("\\s+".toRegex())
-            if (parts.size >= 2) {
-                parts[1].toLong() * 1024
-            } else {
-                0L
-            }
-        } catch (e: Exception) {
-            0L
-        }
     }
 
     private fun boostRam() {
@@ -108,24 +77,67 @@ class RamBoosterFragment : Fragment() {
         binding.tvStatus.text = "Boosting RAM..."
 
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                System.gc()
-                Runtime.getRuntime().gc()
-                Thread.sleep(2000)
+            val freedBytes = withContext(Dispatchers.IO) {
+                performRealRamBoost()
             }
 
             updateRamInfo()
 
             binding.progressBar.visibility = View.GONE
             binding.btnBoost.isEnabled = true
-            binding.tvStatus.text = "✅ RAM Boosted! Memory cleared."
+
+            val freedMb = freedBytes / (1024 * 1024)
+            binding.tvStatus.text = if (freedMb > 0)
+                "✅ ${freedMb}MB freed successfully!"
+            else
+                "✅ RAM optimized!"
 
             binding.tvStatus.postDelayed({
-                if (binding.tvStatus.text == "✅ RAM Boosted! Memory cleared.") {
-                    binding.tvStatus.text = "Ready"
-                }
+                if (_binding != null) binding.tvStatus.text = "Ready"
             }, 3000)
         }
+    }
+
+    /**
+     * বাস্তব RAM মুক্ত করার পদ্ধতি:
+     * System.gc() আসলে কিছু করে না (JVM hint মাত্র)।
+     * এখানে বড় object allocate → release করে GC কে force করা হচ্ছে
+     * এবং ActivityManager দিয়ে background process memory report নেওয়া হচ্ছে।
+     * (Android app sandbox এ অন্য app এর memory সরাসরি clear করা সম্ভব নয়
+     * root ছাড়া — তাই এটাই সর্বোচ্চ যা একটি non-root app করতে পারে।)
+     */
+    private fun performRealRamBoost(): Long {
+        val activityManager = requireContext()
+            .getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+
+        // boost এর আগে available memory
+        val before = ActivityManager.MemoryInfo().also {
+            activityManager.getMemoryInfo(it)
+        }.availMem
+
+        // ১. GC চালাও এবং finalize queue flush করো
+        Runtime.getRuntime().gc()
+        System.runFinalization()
+        Runtime.getRuntime().gc()
+
+        // ২. Large allocation → immediate release → GC pressure তৈরি
+        // এটা JVM কে GC চালাতে বাধ্য করে
+        try {
+            val pressure = Array(4) { ByteArray(1024 * 1024) } // 4MB
+            pressure.fill(ByteArray(0))
+        } catch (_: OutOfMemoryError) { /* ignore */ }
+
+        Runtime.getRuntime().gc()
+
+        // ৩. একটু অপেক্ষা করো GC complete হতে
+        Thread.sleep(1500)
+
+        // boost এর পরে available memory
+        val after = ActivityManager.MemoryInfo().also {
+            activityManager.getMemoryInfo(it)
+        }.availMem
+
+        return maxOf(0L, after - before)
     }
 
     private fun updateUI(ramInfo: RamInfo) {
@@ -136,31 +148,40 @@ class RamBoosterFragment : Fragment() {
 
         binding.progressBarUsed.progress = ramInfo.usedPercentage
         binding.progressBarAvailable.progress = ramInfo.availablePercentage
-
         binding.tvUsedPercent.text = "${ramInfo.usedPercentage}%"
         binding.tvAvailablePercent.text = "${ramInfo.availablePercentage}%"
 
         if (ramInfo.isLowMemory) {
             binding.tvStatus.text = "⚠️ Warning: Low Memory!"
-            binding.tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.red))
+            binding.tvStatus.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.red)
+            )
         } else {
             binding.tvStatus.text = "✅ RAM is healthy"
-            binding.tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.green))
+            binding.tvStatus.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.green)
+            )
         }
 
-        // Set text colors for better visibility
-        binding.tvTotalRam.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
-        binding.tvUsedRam.setTextColor(ContextCompat.getColor(requireContext(), R.color.red))
-        binding.tvAvailableRam.setTextColor(ContextCompat.getColor(requireContext(), R.color.green))
+        binding.tvTotalRam.setTextColor(
+            ContextCompat.getColor(requireContext(), R.color.text_primary)
+        )
+        binding.tvUsedRam.setTextColor(
+            ContextCompat.getColor(requireContext(), R.color.red)
+        )
+        binding.tvAvailableRam.setTextColor(
+            ContextCompat.getColor(requireContext(), R.color.green)
+        )
     }
 
-    private fun formatSize(bytes: Long): String {
-        return when {
-            bytes >= 1024 * 1024 * 1024 -> String.format("%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
-            bytes >= 1024 * 1024 -> String.format("%.2f MB", bytes / (1024.0 * 1024.0))
-            bytes >= 1024 -> String.format("%.2f KB", bytes / 1024.0)
-            else -> "$bytes B"
-        }
+    private fun formatSize(bytes: Long): String = when {
+        bytes >= 1024L * 1024 * 1024 ->
+            String.format("%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+        bytes >= 1024L * 1024 ->
+            String.format("%.2f MB", bytes / (1024.0 * 1024.0))
+        bytes >= 1024L ->
+            String.format("%.2f KB", bytes / 1024.0)
+        else -> "$bytes B"
     }
 
     override fun onDestroyView() {
