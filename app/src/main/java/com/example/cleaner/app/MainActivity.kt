@@ -77,7 +77,14 @@ class MainActivity : BaseActivity() {
         drawerLayout = findViewById(R.id.drawerLayout)
         val container = findViewById<FrameLayout>(R.id.bottomNavContainer)
 
-        bottomNavigation = BottomNavigationView(this).apply {
+        // ContextThemeWrapper দিয়ে Material3 theme explicitly inject করা হচ্ছে
+        // যাতে colorPrimary, colorControlNormal সঠিকভাবে resolve হয়
+        val themedContext = android.view.ContextThemeWrapper(
+            this,
+            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+        )
+
+        bottomNavigation = BottomNavigationView(themedContext).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
