@@ -1,6 +1,7 @@
 package com.example.cleaner.app
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -47,7 +48,7 @@ class MainActivity : BaseActivity() {
 
     private val requestStoragePermission = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* handle if needed */ }
+    ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,17 +72,25 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    // BottomNavigationView কে programmatically তৈরি করি
-    // যাতে XML inflate error এড়ানো যায়
     private fun setupBottomNavProgrammatically() {
         drawerLayout = findViewById(R.id.drawerLayout)
         val container = findViewById<FrameLayout>(R.id.bottomNavContainer)
 
-        // ContextThemeWrapper দিয়ে Material3 theme explicitly inject করা হচ্ছে
-        // যাতে colorPrimary, colorControlNormal সঠিকভাবে resolve হয়
         val themedContext = android.view.ContextThemeWrapper(
             this,
             com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+        )
+
+        // রঙের state list — selected/unselected
+        val purple      = Color.parseColor("#6200EE")
+        val grayLight   = Color.parseColor("#9E9E9E")
+
+        val colorStates = ColorStateList(
+            arrayOf(
+                intArrayOf(-android.R.attr.state_checked),  // unselected
+                intArrayOf(android.R.attr.state_checked)    // selected
+            ),
+            intArrayOf(grayLight, purple)
         )
 
         bottomNavigation = BottomNavigationView(themedContext).apply {
@@ -89,10 +98,19 @@ class MainActivity : BaseActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
+
             setBackgroundColor(Color.WHITE)
-            elevation = 8f * resources.displayMetrics.density
+            elevation = 16f * resources.displayMetrics.density
+
             inflateMenu(R.menu.bottom_nav_menu)
             labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_LABELED
+
+            // Icon রঙ
+            itemIconTintList = colorStates
+            // Label রঙ
+            itemTextColor = colorStates
+            // Icon আকার
+            itemIconSize = (22f * resources.displayMetrics.density).toInt()
         }
 
         container.addView(bottomNavigation)

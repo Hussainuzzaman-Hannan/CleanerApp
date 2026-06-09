@@ -72,7 +72,9 @@
         android:fitsSystemWindows="true"
         app:headerLayout="@layout/drawer_header"
         app:menu="@menu/drawer_nav_menu"
-        app:itemIconTint="@color/purple"
-        app:itemTextColor="@color/text_primary" />
+        android:background="#1A1A2E"
+        app:itemIconTint="#BB86FC"
+        app:itemTextColor="#CCFFFFFF"
+        app:itemIconSize="22dp" />
 
 </androidx.drawerlayout.widget.DrawerLayout>
