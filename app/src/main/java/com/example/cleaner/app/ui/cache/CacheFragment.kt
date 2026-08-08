@@ -28,6 +28,10 @@ class CacheFragment : Fragment() {
     private var clearQueue: List<String> = emptyList()
     private var clearIndex = 0
 
+    // true হলে Accessibility Service নিজেই clear + advance করছে (onResume থেকে advance করা যাবে না)
+    // false হলে ম্যানুয়াল guided mode — ইউজার নিজে ব্যাক চাপলে onResume থেকে পরের অ্যাপে যাবে
+    private var usingAutoService = false
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -53,8 +57,10 @@ class CacheFragment : Fragment() {
         super.onResume()
         updateServiceBanner()
 
-        // Sequential clear চলছিল কিনা — পরের app এ যাও
-        if (clearQueue.isNotEmpty() && clearIndex < clearQueue.size) {
+        // ম্যানুয়াল/guided mode-এ ইউজার নিজে ব্যাক চাপলে এখান থেকে পরের অ্যাপে যায়।
+        // Auto-service mode-এ এটা করা হয় না — কারণ সেটা service-এর callback থেকেই হয়,
+        // আর bringAppToFront()-এর কারণে এই onResume এমনিতেও ট্রিগার হবে।
+        if (!usingAutoService && clearQueue.isNotEmpty() && clearIndex < clearQueue.size) {
             advanceClearQueue()
         }
     }
@@ -90,6 +96,7 @@ class CacheFragment : Fragment() {
             selectedApps.clear()
             clearQueue = emptyList()
             clearIndex = 0
+            usingAutoService = false
             adapter.clearSelection()
             updateClearButton()
             viewModel.loadInstalledApps(requireContext())
@@ -167,10 +174,10 @@ class CacheFragment : Fragment() {
         val count = selectedApps.size
 
         if (serviceEnabled) {
-            // ✅ Accessibility Service আছে → auto sequential clear
+            // ✅ Accessibility Service আছে → পুরোপুরি auto sequential clear
             showAutoClearDialog(count)
         } else {
-            // ⚠️ Service নেই → guided manual clear (পুরনো UX এর চেয়ে ভালো)
+            // ⚠️ Service নেই → guided manual clear
             showGuidedClearDialog(count)
         }
     }
@@ -180,11 +187,13 @@ class CacheFragment : Fragment() {
             .setTitle("Auto Clear Cache")
             .setMessage(
                 "Accessibility Service চালু আছে ✅\n\n" +
-                        "$count টি অ্যাপের cache স্বয়ংক্রিয়ভাবে পরিষ্কার করা হবে।\n\n" +
-                        "প্রতিটি অ্যাপের Settings খুলবে এবং অটো-ক্লিক হবে। " +
-                        "ফোন ব্যবহার করবেন না।"
+                        "$count টি অ্যাপের cache সম্পূর্ণ স্বয়ংক্রিয়ভাবে পরিষ্কার করা হবে — " +
+                        "প্রতিটি অ্যাপের Settings খুলবে, Clear cache-এ ক্লিক হবে, এবং নিজে থেকেই " +
+                        "পরের অ্যাপে চলে যাবে। কোনো ব্যাক বাটন চাপার দরকার নেই।\n\n" +
+                        "ফোন ব্যবহার করবেন না, শেষ না হওয়া পর্যন্ত অপেক্ষা করুন।"
             )
             .setPositiveButton("শুরু করুন") { _, _ ->
+                usingAutoService = true
                 clearQueue = selectedApps.toList()
                 clearIndex = 0
                 binding.tvStatus.text = "Clearing 1 / ${clearQueue.size}..."
@@ -199,14 +208,16 @@ class CacheFragment : Fragment() {
             .setTitle("Cache Clear করুন")
             .setMessage(
                 "$count টি অ্যাপ selected।\n\n" +
-                        "সেরা অভিজ্ঞতার জন্য Accessibility Service চালু করুন — এতে cache স্বয়ংক্রিয়ভাবে পরিষ্কার হবে।\n\n" +
-                        "অথবা এখনই প্রতিটি অ্যাপের Settings খুলুন এবং :\n" +
+                        "সেরা অভিজ্ঞতার জন্য Accessibility Service চালু করুন — এতে cache সম্পূর্ণ " +
+                        "স্বয়ংক্রিয়ভাবে পরিষ্কার হবে, ম্যানুয়ালি কিছু করা লাগবে না।\n\n" +
+                        "অথবা এখনই ম্যানুয়ালি প্রতিটি অ্যাপের Settings খুলুন এবং:\n" +
                         "Storage → Clear Cache ট্যাপ করুন।"
             )
             .setPositiveButton("Enable Auto-Clear") { _, _ ->
                 openAccessibilitySettings()
             }
             .setNeutralButton("Manual Clear ($count apps)") { _, _ ->
+                usingAutoService = false
                 clearQueue = selectedApps.toList()
                 clearIndex = 0
                 binding.tvStatus.text = "Opening 1 / ${clearQueue.size}..."
@@ -222,19 +233,47 @@ class CacheFragment : Fragment() {
             return
         }
         val packageName = clearQueue[clearIndex]
-        openAppSettings(packageName)
         updateClearProgress()
+
+        if (usingAutoService) {
+            val service = CacheCleanerService.instance
+            if (service == null) {
+                // Service কোনো কারণে বন্ধ হয়ে গেলে ম্যানুয়াল মোডে fallback করো
+                Toast.makeText(
+                    requireContext(),
+                    "⚠️ Accessibility Service বন্ধ হয়ে গেছে — ম্যানুয়ালি চালিয়ে যান",
+                    Toast.LENGTH_LONG
+                ).show()
+                usingAutoService = false
+            } else {
+                service.startClearingCache(packageName) { success ->
+                    activity?.runOnUiThread {
+                        if (!success) {
+                            Toast.makeText(
+                                requireContext(),
+                                "⚠️ এই অ্যাপের cache clear করা যায়নি, পরের অ্যাপে যাচ্ছে",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        advanceClearQueue()
+                    }
+                }
+            }
+        }
+
+        openAppSettings(packageName)
     }
 
     private fun advanceClearQueue() {
         clearIndex++
         if (clearIndex < clearQueue.size) {
-            // পরের অ্যাপের আগে জানাও
-            Toast.makeText(
-                requireContext(),
-                "✅ Done! Opening next app (${clearIndex + 1}/${clearQueue.size})",
-                Toast.LENGTH_SHORT
-            ).show()
+            if (!usingAutoService) {
+                Toast.makeText(
+                    requireContext(),
+                    "✅ Done! Opening next app (${clearIndex + 1}/${clearQueue.size})",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             openNextAppForClear()
         } else {
             onClearComplete()
@@ -244,6 +283,7 @@ class CacheFragment : Fragment() {
     private fun onClearComplete() {
         clearQueue = emptyList()
         clearIndex = 0
+        usingAutoService = false
         selectedApps.clear()
         adapter.clearSelection()
         updateClearButton()
